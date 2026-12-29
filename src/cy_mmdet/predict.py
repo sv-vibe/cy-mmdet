@@ -26,6 +26,16 @@ def _torch_detector(config: Any, checkpoint: Path, device: str) -> Callable[[str
     return lambda image: inference_detector(model, image)
 
 
+def _require_padding(config: Any, shape: list[int]) -> None:
+    """Accept a fixed-size engine only for a pipeline that pads images to exactly that size."""
+    sizes = [tuple(step.size) for step in config.test_pipeline if step.type == "Pad" and step.get("size")]
+    if sizes != [tuple(shape)]:
+        raise ValueError(
+            f"The engine input is fixed at {tuple(shape)}, but the model pads to {sizes or 'no fixed size'}; "
+            "export with a dynamic deploy config"
+        )
+
+
 def _engine_detector(config: Any, engine: Path, device: str) -> Callable[[str], Any]:
     import torch
     from mmdeploy.apis.utils import build_task_processor
@@ -36,9 +46,12 @@ def _engine_detector(config: Any, engine: Path, device: str) -> Callable[[str], 
     processor = build_task_processor(config, deploy, device)
     model = processor.build_backend_model([str(engine)], processor.update_data_preprocessor)
     shape = get_input_shape(deploy)
+    if shape is not None:
+        _require_padding(config, shape)
 
     def detect(image: str) -> Any:
-        inputs, _ = processor.create_input(image, shape)
+        # Passing a shape here would make MMDeploy stretch the image to it.
+        inputs, _ = processor.create_input(image, None)
         with torch.no_grad():
             return model.test_step(inputs)[0]
 
@@ -73,10 +86,18 @@ def predict(
         writer = csv.writer(stream)
         writer.writerow(COLUMNS)
         for name, path in images.itertuples(index=False):
-            found = detect(path).pred_instances.cpu()
+            sample = detect(path)
+            height, width = sample.ori_shape[:2]
+            found = sample.pred_instances.cpu()
+            # MMDetection clips to the image; some exported heads do not.
+            found.bboxes[:, 0::2] = found.bboxes[:, 0::2].clamp(0, width)
+            found.bboxes[:, 1::2] = found.bboxes[:, 1::2].clamp(0, height)
             for label, score, box in zip(
                 found.labels.tolist(), found.scores.tolist(), found.bboxes.tolist(), strict=True
             ):
+                # Engines fill unused detection slots with boxes of zero size.
+                if box[2] <= box[0] or box[3] <= box[1]:
+                    continue
                 writer.writerow([name, classes[label], score, *box])
                 count += 1
     pending.replace(output)

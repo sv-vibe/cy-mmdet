@@ -1,0 +1,15 @@
+TensorRT 10 passes 64-bit dimensions. The original copy reads them as 32-bit values, which sets
+every second dimension to zero, so models with grid_sampler (DINO) fail.
+diff --git a/csrc/mmdeploy/backend_ops/tensorrt/grid_sampler/trt_grid_sampler_kernel.cu b/csrc/mmdeploy/backend_ops/tensorrt/grid_sampler/trt_grid_sampler_kernel.cu
+index 1dabb2a..ac553b0 100644
+--- a/csrc/mmdeploy/backend_ops/tensorrt/grid_sampler/trt_grid_sampler_kernel.cu
++++ b/csrc/mmdeploy/backend_ops/tensorrt/grid_sampler/trt_grid_sampler_kernel.cu
+@@ -358,7 +358,7 @@ void create_desc(const int *dims, int nb_dims, TensorDesc &desc) {
+ }
+ #else
+ void create_desc(const long int *dims, int nb_dims, TensorDesc &desc) {
+-  memcpy(&desc.shape[0], dims, sizeof(int) * nb_dims);
++  for (int i = 0; i < nb_dims; ++i) desc.shape[i] = static_cast<int>(dims[i]);
+   desc.stride[nb_dims - 1] = 1;
+   for (int i = nb_dims - 2; i >= 0; --i) {
+     desc.stride[i] = desc.stride[i + 1] * desc.shape[i + 1];

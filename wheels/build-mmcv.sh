@@ -5,7 +5,7 @@ VERSION=2.2.0
 SHA256=ac479247e808d8802f89eadf04d4118de86bdfe81361ec5aed0cc1bf731c67c9
 URL=https://files.pythonhosted.org/packages/e9/a2/57a733e7e84985a8a0e3101dfb8170fc9db92435c16afad253069ae3f9df/mmcv-$VERSION.tar.gz
 source "$(dirname "$0")/environment.sh"
-curl -fsSLo mmcv.tar.gz "$URL"
+curl -fsSL --retry 4 -o mmcv.tar.gz "$URL"
 echo "$SHA256  mmcv.tar.gz" | sha256sum -c
 tar xf mmcv.tar.gz && cd "mmcv-$VERSION"
 grep -q "name='mmcv' if" setup.py

@@ -6,10 +6,14 @@ COMMIT=02fe69824b33b1321d8abe07a0ce854fd84fbdbd
 TENSORRT=10.13.0
 source "$(dirname "$0")/environment.sh"
 if [ ! -f "${TENSORRT_WHEEL:=/tmp/src/tensorrt.whl}" ]; then
-  curl -fsSLo "$TENSORRT_WHEEL" "https://pypi.nvidia.com/tensorrt-cu11-libs/tensorrt_cu11_libs-$TENSORRT.35-py2.py3-none-manylinux_2_28_x86_64.whl"
+  curl -fsSL --retry 4 -o "$TENSORRT_WHEEL" "https://pypi.nvidia.com/tensorrt-cu11-libs/tensorrt_cu11_libs-$TENSORRT.35-py2.py3-none-manylinux_2_28_x86_64.whl"
 fi
 sdk=/tmp/src/tensorrt; mkdir -p $sdk/lib
-git clone -q --depth 1 -b v$TENSORRT https://github.com/NVIDIA/TensorRT headers && mv headers/include $sdk/include
+fetch headers https://github.com/NVIDIA/TensorRT refs/tags/v$TENSORRT
+git -C headers remote add origin https://github.com/NVIDIA/TensorRT
+git -C headers config remote.origin.promisor true
+git -C headers checkout -q FETCH_HEAD -- include
+mv headers/include $sdk/include
 python - "$TENSORRT_WHEEL" $sdk/lib <<'P'
 import pathlib, shutil, sys, zipfile
 with zipfile.ZipFile(sys.argv[1]) as wheel:
@@ -20,9 +24,13 @@ with zipfile.ZipFile(sys.argv[1]) as wheel:
             shutil.copyfileobj(source, output)
         target.with_name(name).symlink_to(target.name)
 P
-git init -q mmdeploy && cd mmdeploy
-git fetch -q --depth 1 https://github.com/VBTI-development/onedl-mmdeploy $COMMIT && git checkout -q FETCH_HEAD
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMMDEPLOY_BUILD_SDK=OFF \
+fetch mmdeploy https://github.com/VBTI-development/onedl-mmdeploy $COMMIT
+cd mmdeploy
+git remote add origin https://github.com/VBTI-development/onedl-mmdeploy
+git config remote.origin.promisor true
+git checkout -q FETCH_HEAD
+git apply "$WHEELS"/patches/*.patch
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMMDEPLOY_BUILD_SDK=OFF -DCMAKE_SKIP_RPATH=ON \
   -DMMDEPLOY_TARGET_DEVICES=cuda -DMMDEPLOY_TARGET_BACKENDS=trt -DTENSORRT_DIR=$sdk -DCUDNN_DIR=$CUDA_HOME \
   -DCUDA_TOOLKIT_ROOT_DIR=$CUDA_HOME \
   -DCMAKE_CUDA_FLAGS="$(for a in 60 70 75 80 86 89; do printf -- '--generate-code=arch=compute_%s,code=sm_%s ' $a $a; done)"
