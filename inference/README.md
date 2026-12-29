@@ -32,4 +32,17 @@ labels, scores, boxes = detector(cv2.imread("image.jpg"))
 
 An engine runs only on the GPU model and TensorRT version that built it. Build it on the inference host. A detector processes one image at a time and is not safe to share between threads.
 
+## Verification
+
+Four models were trained on synthetic images, exported from torch 2.16 and compared on an RTX 5090 with the CUDA 12.8 build. A detection matches with the same class, a score within 0.02 and an IoU above 0.95.
+
+| Model | FP32 | FP16 |
+| --- | --- | --- |
+| RetinaNet R50 | 8 of 8 | 7 of 8 |
+| Faster R-CNN R50 | 8 of 8 | 8 of 8 |
+| DINO R50 | 8 of 8 | 8 of 8 |
+| RTMDet tiny | 29 of 32 | 29 of 32 |
+
+RTMDet engines remove overlapping boxes before clipping them to the image, so detections at the image border can differ from the checkpoint.
+
 The package contains the TensorRT plugin of MMDeploy, which uses the Apache 2.0 license.
