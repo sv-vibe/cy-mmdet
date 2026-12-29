@@ -51,7 +51,8 @@ def bind_dataset(config: Any, train: Path, val: Path, classes: list[str]) -> Non
             dataset.update(
                 ann_file=str(annotations),
                 data_root="",
-                data_prefix={"img": ""},
+                # Relative names start at the annotation file; absolute names ignore the prefix.
+                data_prefix={"img": str(annotations.resolve().parent)},
                 metainfo={"classes": tuple(classes)},
             )
 

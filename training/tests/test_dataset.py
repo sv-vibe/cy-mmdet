@@ -34,3 +34,27 @@ def test_rotated_image_is_rejected(ground_truth: Path, tmp_path: Path) -> None:
         image.save(path, exif=exif)
     with pytest.raises(ValueError, match="EXIF rotation"):
         write_coco(read_ground_truth(ground_truth), "train", ["car", "person"], tmp_path / "train.json")
+
+
+def test_relative_image_names_start_at_the_annotation_file(ground_truth: Path, tmp_path: Path) -> None:
+    from mmdet.registry import DATASETS
+    from mmdet.utils import register_all_modules
+    from mmengine.config import Config
+
+    from cy_mmdet.config import bind_dataset, config_path
+
+    register_all_modules()
+    absolute = write_coco(read_ground_truth(ground_truth), "train", ["car", "person"], tmp_path / "a.json")
+    records = json.loads(absolute.read_text())
+    for image in records["images"]:
+        image["file_name"] = str(Path(image["file_name"]).relative_to(tmp_path))
+    relative = tmp_path / "r.json"
+    relative.write_text(json.dumps(records))
+    paths = []
+    for file in (absolute, relative):
+        config = Config.fromfile(config_path("retinanet/retinanet_r50_fpn_1x_coco.py"))
+        bind_dataset(config, file, file, ["car", "person"])
+        dataset = DATASETS.build(config.train_dataloader.dataset)
+        paths.append([dataset.get_data_info(index)["img_path"] for index in range(len(dataset))])
+    assert paths[0] == paths[1]
+    assert all(Path(path).is_file() for path in paths[1])

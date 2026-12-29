@@ -17,7 +17,7 @@ cy-mmdet predict runs/rtmdet/best.pth --ground-truth ground_truth.csv --output p
 cy-mmdet export runs/rtmdet/best.pth --deploy-config detection_tensorrt_static-640x640.py --image sample.jpg --output export
 ```
 
-Add `--amp` for mixed precision and `--resume` to continue an interrupted run. Start `cy-mmdet` with `torchrun` for several GPUs:
+Add `--amp` for mixed precision and `--resume` to continue an interrupted run. Avoid `--amp` with two-stage models such as Faster R-CNN and Cascade R-CNN: MMDetection computes box areas in FP16, which overflows for boxes larger than about 256×256 pixels, so those boxes train on the wrong feature level. Start `cy-mmdet` with `torchrun` for several GPUs:
 
 ```bash
 torchrun --nproc-per-node 2 -m cy_mmdet train rtmdet/rtmdet_s_8xb32-300e_coco.py --ground-truth ground_truth.csv --work-dir runs/rtmdet
