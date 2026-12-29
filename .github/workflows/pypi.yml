@@ -1,0 +1,67 @@
+name: PyPI
+
+# Each package has its own version, so a person selects what to upload:
+#   gh workflow run pypi.yml --ref main -f package=cy-mmcv-cu118
+# Upload the two binary packages before cy-mmdet, which requires them.
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        required: true
+        type: choice
+        options: [cy-mmcv-cu118, cy-mmdeploy-cu118, cy-mmdet]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pypi-${{ inputs.package }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Accept only the main branch
+        run: test "$GITHUB_REF" = refs/heads/main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'uv==0.11.32' && mkdir -p dist
+      - name: Build the binary wheel
+        if: inputs.package != 'cy-mmdet'
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          # The toolchain image and TensorRT need more space than the runner has free.
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          script=${PACKAGE#cy-}; script=build-${script%-cu118}.sh
+          docker run --rm -v "$PWD/wheels:/wheels:ro" -v "$PWD/dist:/out" \
+            pytorch/manylinux2_28-builder@sha256:676626af612403a6cd9a656e452f10f579a4d67b13c36910da54a9c82208cc3f \
+            bash "/wheels/$script"
+      - name: Build cy-mmdet
+        if: inputs.package == 'cy-mmdet'
+        run: uv build --out-dir dist
+      - run: uvx 'twine==7.0.0' check --strict dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  upload:
+    needs: build
+    runs-on: ubuntu-latest
+    # The PyPI publisher pins this file name and this environment name.
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
