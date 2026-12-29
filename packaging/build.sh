@@ -17,10 +17,7 @@ git fetch -q --depth 1 https://github.com/VBTI-development/onedl-mmdeploy 02fe69
 git checkout -q FETCH_HEAD
 git apply "$here"/patches/*.patch
 mkdir mmdeploy/configs && cp -r configs/_base_ configs/mmdet mmdeploy/configs/
-echo 'recursive-include mmdeploy/configs *.py' >> MANIFEST.in
-grep -q '^name = "onedl-mmdeploy"' pyproject.toml
-sed -i 's/^name = "onedl-mmdeploy"/name = "cy-mmdeploy"/' pyproject.toml
-grep -q '^requires-python' pyproject.toml
-sed -i 's/^requires-python.*/requires-python = ">=3.12"/' pyproject.toml
+printf '# Modified by cy-mmdet: added the configs.\nrecursive-include mmdeploy/configs *.py\n' >> MANIFEST.in
+cp "$here"/mmdeploy/{pyproject.toml,README.md,LICENSE-THIRD-PARTY} .
 # Without torch in the build environment, setup.py skips the optional graph optimizer.
 uv build --wheel . --out-dir "$output"

@@ -2,16 +2,17 @@ TensorRT 10 passes plugins no cuDNN or cuBLAS handle by default. The GroupNorm p
 wrong values without an error, and the attention plugin fails. Export the standard ONNX operators,
 which TensorRT 10 supports itself. Also accept boolean attention masks.
 diff --git a/mmdeploy/pytorch/functions/multi_head_attention_forward.py b/mmdeploy/pytorch/functions/multi_head_attention_forward.py
-index 863e3ce..2295fc5 100644
+index 863e3ce..546e4e0 100644
 --- a/mmdeploy/pytorch/functions/multi_head_attention_forward.py
 +++ b/mmdeploy/pytorch/functions/multi_head_attention_forward.py
-@@ -1,5 +1,4 @@
+@@ -1,5 +1,5 @@
++# Modified by cy-mmdet (https://github.com/sv-vibe/cy-mmdet) from onedl-mmdeploy 1.5.1.
  # Copyright (c) OpenMMLab. All rights reserved.
 -import math
  from typing import Optional, Tuple
  
  import torch
-@@ -9,52 +8,6 @@ from mmdeploy.core import FUNCTION_REWRITER
+@@ -9,52 +9,6 @@ from mmdeploy.core import FUNCTION_REWRITER
  from mmdeploy.utils.constants import Backend
  
  
@@ -64,7 +65,7 @@ index 863e3ce..2295fc5 100644
  @FUNCTION_REWRITER.register_rewriter(
      func_name='torch.nn.functional.scaled_dot_product_attention',
      backend=Backend.DEFAULT.value)
-@@ -71,7 +24,9 @@ def scaled_dot_product_attention__default(query,
+@@ -71,7 +25,9 @@ def scaled_dot_product_attention__default(query,
          attn_mask = torch.ones(
              query.size(-2), key.size(-2), dtype=torch.bool).tril(diagonal=0)
      if attn_mask is not None and attn_mask.dtype == torch.bool:
@@ -76,10 +77,15 @@ index 863e3ce..2295fc5 100644
      attn_weight = query @ key.transpose(-2, -1) / scale
      if attn_mask is not None:
 diff --git a/mmdeploy/pytorch/symbolics/instance_norm.py b/mmdeploy/pytorch/symbolics/instance_norm.py
-index 06d2875..d0a3300 100644
+index 06d2875..fcaa296 100644
 --- a/mmdeploy/pytorch/symbolics/instance_norm.py
 +++ b/mmdeploy/pytorch/symbolics/instance_norm.py
-@@ -39,7 +39,7 @@ def instance_norm(g, input, num_groups, weight, bias, eps, cudnn_enabled):
+@@ -1,3 +1,4 @@
++# Modified by cy-mmdet (https://github.com/sv-vibe/cy-mmdet) from onedl-mmdeploy 1.5.1.
+ # Copyright (c) Facebook, Inc. and its affiliates. All Rights Reserved
+ # Modified from:
+ # https://github.com/pytorch/pytorch/blob/9ade03959392e5a90b74261012de1d806cab2253/torch/onnx/symbolic_opset9.py
+@@ -39,7 +40,7 @@ def instance_norm(g, input, num_groups, weight, bias, eps, cudnn_enabled):
                                      'Tensor'))
  
      norm_reshaped = g.op(

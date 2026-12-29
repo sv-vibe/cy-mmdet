@@ -1,0 +1,41 @@
+# Replaces the pyproject.toml of onedl-mmcv 2.3.6.
+[build-system]
+requires = ["setuptools>=80", "packaging>=24.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cy-mmcv"
+version = "2.3.6"
+description = "Unofficial MMCV build without compiled operators, not affiliated with OpenMMLab, OneDL or NVIDIA"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0 AND BSD-3-Clause AND MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "OpenMMLab" }, { name = "OneDL MMCV Contributors" }]
+maintainers = [{ name = "sv-vibe" }]
+keywords = ["computer vision"]
+dependencies = [
+    "torch>=2.13",
+    "torchvision>=0.28",
+    "addict",
+    "onedl-mmengine>=0.10.8rc1",
+    "opencv-python",
+    "numpy",
+    "packaging",
+    "Pillow",
+    "pyyaml",
+    "regex; sys_platform == 'win32'",
+    "yapf",
+]
+
+[project.urls]
+Repository = "https://github.com/sv-vibe/cy-mmdet"
+Issues = "https://github.com/sv-vibe/cy-mmdet/issues"
+Upstream = "https://github.com/VBTI-development/onedl-mmcv"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+exclude = ["tests*"]

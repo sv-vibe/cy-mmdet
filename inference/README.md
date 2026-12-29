@@ -2,6 +2,8 @@
 
 Build and run TensorRT engines from `cy-mmdet` exports. The package does not need MMDetection, MMCV or MMDeploy.
 
+**Unofficial package, not affiliated with OpenMMLab, OneDL or NVIDIA.**
+
 - Linux x86-64 with Python 3.12.
 - An NVIDIA driver from version 450. The stack uses CUDA 11.8, torch 2.7.1 and TensorRT 10.13.0.
 - A GPU from the GTX 10 to the RTX 40 series.
@@ -45,4 +47,4 @@ Four models were trained on synthetic images, exported from torch 2.16 and compa
 
 RTMDet engines remove overlapping boxes before clipping them to the image, so detections at the image border can differ from the checkpoint.
 
-The package contains the TensorRT plugin of MMDeploy, which uses the Apache 2.0 license.
+The package contains the TensorRT plugin of MMDeploy, which uses the Apache 2.0 license, with changes from [`packaging/patches`](https://github.com/sv-vibe/cy-mmdet/tree/main/packaging/patches). `LICENSE-THIRD-PARTY` lists the other projects it contains.

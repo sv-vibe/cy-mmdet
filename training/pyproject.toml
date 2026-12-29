@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "cy-mmdet"
 version = "0.1.0"
-description = "MMDetection training, prediction and ONNX export on current PyTorch for CY datasets"
+description = "MMDetection training, prediction and ONNX export on current PyTorch for CY datasets. Unofficial, not affiliated with OpenMMLab, OneDL or NVIDIA"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"

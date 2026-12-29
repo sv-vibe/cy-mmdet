@@ -2,6 +2,8 @@
 
 MMDetection box detectors for [CY](https://github.com/sv-vibe/clearml-yolo) datasets. Training uses current PyTorch. Inference runs on hosts whose NVIDIA driver supports only CUDA 11.
 
+**Unofficial packages, not affiliated with OpenMMLab, OneDL or NVIDIA.** Report problems here, not to those projects.
+
 | Package | Purpose | Stack |
 | --- | --- | --- |
 | [`cy-mmdet`](training/README.md) | Train, predict, export to ONNX | torch 2.13 or later, installs beside `cy-training-pipelines` |
@@ -23,4 +25,4 @@ cy-mmdet-trt predict engine --ground-truth ground_truth.csv --output predict.csv
 
 `cy-metrics` reads `predict.csv` with `model_label=NAME`. Compare the scores of the checkpoint and the engine before you use the engine.
 
-`packaging/` builds `cy-mmcv` and `cy-mmdeploy` from the `onedl-*` forks, which use the Apache 2.0 license.
+`packaging/` builds `cy-mmcv` and `cy-mmdeploy` from the `onedl-*` forks, which use the Apache 2.0 license. It removes the MMCV operators under NVIDIA licenses and adds a notice to each changed file.

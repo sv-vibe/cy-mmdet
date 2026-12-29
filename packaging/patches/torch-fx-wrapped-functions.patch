@@ -1,10 +1,15 @@
 torch.fx keeps its wrapped functions in a dictionary in PyTorch 2.7. The list operation raises
 KeyError on exit, which leaves every MMDeploy rewrite active in the process.
 diff --git a/mmdeploy/core/rewriters/function_rewriter.py b/mmdeploy/core/rewriters/function_rewriter.py
-index f6bb6b0..68f66c1 100644
+index f6bb6b0..89d707b 100644
 --- a/mmdeploy/core/rewriters/function_rewriter.py
 +++ b/mmdeploy/core/rewriters/function_rewriter.py
-@@ -249,7 +249,7 @@ class FunctionRewriter:
+@@ -1,3 +1,4 @@
++# Modified by cy-mmdet (https://github.com/sv-vibe/cy-mmdet) from onedl-mmdeploy 1.5.1.
+ # Copyright (c) OpenMMLab. All rights reserved.
+ import types
+ from collections import defaultdict
+@@ -249,7 +250,7 @@ class FunctionRewriter:
          # Restore _wrapped_fns_to_patch
          cur_fx_wrap_num = len(_wrapped_fns_to_patch)
          for _ in range(cur_fx_wrap_num - self._ori_fx_wrap_num):
