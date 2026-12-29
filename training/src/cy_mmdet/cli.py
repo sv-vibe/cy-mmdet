@@ -1,6 +1,8 @@
 """Command line entry point."""
 
 import argparse
+import os
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -42,7 +44,16 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _disable_vendor_requests() -> None:
+    """Keep optional packages, which MMDetection imports when present, from contacting vendors."""
+    for name in ("NO_ALBUMENTATIONS_UPDATE", "ORT_DISABLE_TELEMETRY", "HF_HUB_DISABLE_TELEMETRY"):
+        os.environ.setdefault(name, "1")
+    # MMDetection would import the OneDL cloud client for OneDL datasets, which this package never uses.
+    sys.modules.setdefault("onedl", None)  # type: ignore[arg-type]
+
+
 def main(argv: Sequence[str] | None = None) -> None:
+    _disable_vendor_requests()
     parser = _parser()
     args = parser.parse_args(argv)
     try:
