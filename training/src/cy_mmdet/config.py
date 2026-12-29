@@ -4,6 +4,8 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+from cy_mmdet.errors import InputError
+
 COCO_CLASSES = 80
 
 
@@ -26,7 +28,7 @@ def config_path(name: str) -> Path:
 
     shipped = Path(mmdet.__file__).parent / ".mim" / "configs" / name
     if not shipped.is_file():
-        raise ValueError(f"No such MMDetection config: {name}")
+        raise InputError(f"No such MMDetection config: {name}")
     return shipped
 
 
@@ -34,17 +36,17 @@ def bind_dataset(config: Any, train: Path, val: Path, classes: list[str]) -> Non
     """Point every dataset at the converted files and size every head for the classes."""
     model = config.model
     if any(key in node for node in _nodes(model) for key in ("mask_head", "semantic_head", "panoptic_head")):
-        raise ValueError("Only box detectors are supported; this config predicts masks")
+        raise InputError("Only box detectors are supported; this config predicts masks")
     heads = [node for node in _nodes(model) if node.get("num_classes") == COCO_CLASSES]
     if not heads:
-        raise ValueError(f"The config has no head with the {COCO_CLASSES} COCO classes to replace")
+        raise InputError(f"The config has no head with the {COCO_CLASSES} COCO classes to replace")
     for head in heads:
         head["num_classes"] = len(classes)
 
     def bind(loader: Any, annotations: Path) -> None:
         datasets = [node for node in _nodes(loader) if node.get("type") == "CocoDataset"]
         if not datasets:
-            raise ValueError("The config must use CocoDataset")
+            raise InputError("The config must use CocoDataset")
         for dataset in datasets:
             dataset.update(
                 ann_file=str(annotations),

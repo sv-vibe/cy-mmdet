@@ -1,11 +1,14 @@
 """Convert the CY ground truth CSV to the COCO files that MMDetection reads."""
 
 import json
+import os
 from pathlib import Path
 
 import pandas as pd
 from detection_dataset_contract import read_published_csv
 from PIL import Image
+
+from cy_mmdet.errors import InputError
 
 BOX = ["bbox_x_tl", "bbox_y_tl", "bbox_x_br", "bbox_y_br"]
 
@@ -34,7 +37,7 @@ def split_images(frame: pd.DataFrame, splits: list[str]) -> pd.DataFrame:
     """List each image of the selected splits once."""
     missing = sorted(set(splits) - set(frame["split"]))
     if missing:
-        raise ValueError(f"Ground truth has no images in split: {', '.join(missing)}")
+        raise InputError(f"Ground truth has no images in split: {', '.join(missing)}")
     return frame[frame["split"].isin(splits)].drop_duplicates("image_name")[["image_name", "image_path"]]
 
 
@@ -48,7 +51,7 @@ def write_coco(frame: pd.DataFrame, split: str, classes: list[str], output: Path
             width, height = opened.size
             # MMDetection decodes with the EXIF rotation applied, which would shift every box.
             if opened.getexif().get(0x0112, 1) != 1:
-                raise ValueError(f"Image has an EXIF rotation; save it upright first: {image.image_path}")
+                raise InputError(f"Image has an EXIF rotation; save it upright first: {image.image_path}")
         images.append({"id": image_id, "file_name": image.image_path, "width": width, "height": height})
         if image.image_name not in rows:
             continue
@@ -68,5 +71,8 @@ def write_coco(frame: pd.DataFrame, split: str, classes: list[str], output: Path
     categories = [{"id": position, "name": name} for name, position in index.items()]
     output.parent.mkdir(parents=True, exist_ok=True)
     payload = {"images": images, "annotations": annotations, "categories": categories}
-    output.write_text(json.dumps(payload), encoding="utf-8")
+    # Every distributed rank writes the same file, so replace it in one step.
+    pending = output.with_name(f"{output.name}.{os.getpid()}")
+    pending.write_text(json.dumps(payload), encoding="utf-8")
+    pending.replace(output)
     return output

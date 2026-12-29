@@ -4,6 +4,10 @@ import argparse
 from collections.abc import Sequence
 from pathlib import Path
 
+from detection_dataset_contract import ContractError
+
+from cy_mmdet.errors import InputError
+
 
 def _parser() -> argparse.ArgumentParser:
     from mmengine.config import DictAction
@@ -16,16 +20,17 @@ def _parser() -> argparse.ArgumentParser:
     train.add_argument("--ground-truth", type=Path, required=True)
     train.add_argument("--work-dir", type=Path, required=True)
     train.add_argument("--weights", help="initial weights: a file or URL")
+    train.add_argument("--amp", action="store_true", help="train in mixed precision")
+    train.add_argument("--resume", action="store_true", help="continue the run in --work-dir")
 
     predict = commands.add_parser("predict", help="write predictions for cy-metrics")
     predict.add_argument("checkpoint", type=Path)
     predict.add_argument("--ground-truth", type=Path, required=True)
     predict.add_argument("--output", type=Path, required=True)
     predict.add_argument("--splits", nargs="+", default=["val", "test"])
-    predict.add_argument("--engine", type=Path, help="run this TensorRT engine instead of the checkpoint")
     predict.add_argument("--device", default="cuda:0")
 
-    export = commands.add_parser("export", help="build a TensorRT engine with MMDeploy")
+    export = commands.add_parser("export", help="write the ONNX model for cy-mmdet-trt")
     export.add_argument("checkpoint", type=Path)
     export.add_argument("--deploy-config", required=True, help="MMDeploy config: a file or a shipped name")
     export.add_argument("--image", type=Path, required=True, help="sample image for tracing")
@@ -44,7 +49,15 @@ def main(argv: Sequence[str] | None = None) -> None:
         if args.command == "train":
             from cy_mmdet.train import train
 
-            train(args.config, args.ground_truth, args.work_dir, args.weights, args.cfg_options)
+            train(
+                args.config,
+                args.ground_truth,
+                args.work_dir,
+                args.weights,
+                args.cfg_options,
+                amp=args.amp,
+                resume=args.resume,
+            )
         elif args.command == "predict":
             from cy_mmdet.predict import predict
 
@@ -54,7 +67,6 @@ def main(argv: Sequence[str] | None = None) -> None:
                 args.output,
                 args.splits,
                 args.device,
-                args.engine,
                 args.cfg_options,
             )
             print(f"Wrote {count} predictions to {args.output}")
@@ -63,5 +75,5 @@ def main(argv: Sequence[str] | None = None) -> None:
 
             engine = export(args.checkpoint, args.deploy_config, args.image, args.output, args.device)
             print(f"Wrote {engine}")
-    except (OSError, ValueError) as error:
+    except (OSError, InputError, ContractError) as error:
         parser.error(str(error))

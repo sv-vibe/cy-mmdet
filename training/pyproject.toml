@@ -5,32 +5,26 @@ build-backend = "hatchling.build"
 [project]
 name = "cy-mmdet"
 version = "0.1.0"
-description = "MMDetection training, prediction and TensorRT export for CUDA 11.8 and older NVIDIA drivers"
+description = "MMDetection training, prediction and ONNX export on current PyTorch for CY datasets"
 readme = "README.md"
-requires-python = "==3.12.*"
+requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "sv-vibe" }]
 dependencies = [
-    # The newest PyTorch release built for CUDA 11.
-    "torch==2.7.1",
-    "torchvision==0.22.1",
-    # Binary operators are compiled against exactly this torch release.
-    "cy-mmcv-cu118==2.2.0",
+    # The same floors as cy-training-pipelines, so both install into one environment.
+    "torch>=2.13",
+    "torchvision>=0.28",
+    "cy-mmcv==2.3.6",
+    "cy-mmdeploy==1.5.1",
     "onedl-mmengine==0.10.12",
     "onedl-mmdetection==3.5.1",
-    # imaug, required by onedl-mmdetection, otherwise resolves to a numba without Python 3.12.
+    # imaug, required by onedl-mmdetection, otherwise resolves to an unsupported numba.
     "numba>=0.61",
     "detection-dataset-contract>=1.1.0",
     "pandas>=2.2",
     "pillow>=10",
-]
-
-[project.optional-dependencies]
-deploy = [
-    "cy-mmdeploy-cu118==1.5.1",
-    # The last TensorRT release with CUDA 11 builds. Its wheels come from pypi.nvidia.com.
-    "tensorrt-cu11==10.13.0.35",
+    "onnx>=1.16",
 ]
 
 [project.scripts]
