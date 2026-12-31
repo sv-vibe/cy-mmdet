@@ -1,15 +1,15 @@
 name: PyPI
 
 # Each package has its own version, so a person selects what to upload:
-#   gh workflow run pypi.yml --ref main -f package=cy-mmcv-cu118
-# Upload the two binary packages before cy-mmdet, which requires them.
+#   gh workflow run pypi.yml --ref main -f package=cy-mmcv
+# Upload cy-mmcv and cy-mmdeploy before cy-mmdet, which requires them.
 on:
   workflow_dispatch:
     inputs:
       package:
         required: true
         type: choice
-        options: [cy-mmcv-cu118, cy-mmdeploy-cu118, cy-mmdet]
+        options: [cy-mmcv, cy-mmdeploy, cy-mmdet, cy-mmdet-trt]
 
 permissions:
   contents: read
@@ -31,20 +31,24 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install 'uv==0.11.32' && mkdir -p dist
-      - name: Build the binary wheel
-        if: inputs.package != 'cy-mmdet'
+      - name: Build cy-mmcv or cy-mmdeploy
+        if: inputs.package == 'cy-mmcv' || inputs.package == 'cy-mmdeploy'
         env:
           PACKAGE: ${{ inputs.package }}
         run: |
-          # The toolchain image and TensorRT need more space than the runner has free.
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
-          script=${PACKAGE#cy-}; script=build-${script%-cu118}.sh
-          docker run --rm -v "$PWD/wheels:/wheels:ro" -v "$PWD/dist:/out" \
-            pytorch/manylinux2_28-builder@sha256:676626af612403a6cd9a656e452f10f579a4d67b13c36910da54a9c82208cc3f \
-            bash "/wheels/$script"
+          ./packaging/build.sh wheels
+          mv "wheels/${PACKAGE//-/_}"-*.whl dist/
       - name: Build cy-mmdet
         if: inputs.package == 'cy-mmdet'
-        run: uv build --out-dir dist
+        run: uv build training --out-dir dist
+      - name: Build cy-mmdet-trt
+        if: inputs.package == 'cy-mmdet-trt'
+        run: |
+          # The toolchain image and TensorRT need more space than the runner has free.
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          docker run --rm -v "$PWD:/repository:ro" -v "$PWD/dist:/out" \
+            pytorch/manylinux2_28-builder@sha256:676626af612403a6cd9a656e452f10f579a4d67b13c36910da54a9c82208cc3f \
+            bash /repository/inference/build-wheel.sh
       - run: uvx 'twine==7.0.0' check --strict dist/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

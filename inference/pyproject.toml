@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cy-mmdet-trt"
+version = "0.1.0"
+description = "TensorRT inference for cy-mmdet models on CUDA 11.8 and older NVIDIA drivers. Unofficial, not affiliated with OpenMMLab, OneDL or NVIDIA"
+readme = "README.md"
+requires-python = "==3.12.*"
+license = "MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause"
+license-files = ["LICENSE", "LICENSE-APACHE", "LICENSE-THIRD-PARTY"]
+authors = [{ name = "sv-vibe" }]
+dependencies = [
+    # The newest torch for CUDA 11. It allocates GPU memory and brings the CUDA libraries.
+    "torch==2.7.1",
+    # The last TensorRT release with CUDA 11 builds. Its wheels come from pypi.nvidia.com.
+    "tensorrt-cu11==10.13.0.35",
+    "numpy>=1.26",
+    "opencv-python-headless>=4.9",
+]
+
+[project.scripts]
+cy-mmdet-trt = "cy_mmdet_trt.cli:main"
+
+[project.urls]
+Repository = "https://github.com/sv-vibe/cy-mmdet"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cy_mmdet_trt = ["*.so"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

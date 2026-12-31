@@ -1,0 +1,45 @@
+# Replaces the pyproject.toml of onedl-mmdeploy 1.5.1.
+[build-system]
+requires = ["setuptools>=80", "packaging>=24.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cy-mmdeploy"
+version = "1.5.1"
+description = "Unofficial MMDeploy build for TensorRT 10 and current torch, not affiliated with OpenMMLab, OneDL or NVIDIA"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0 AND BSD-3-Clause"
+license-files = ["LICENSE", "LICENSE-THIRD-PARTY"]
+authors = [{ name = "OpenMMLab" }, { name = "OneDL-MMDeploy Contributors" }]
+maintainers = [{ name = "sv-vibe" }]
+keywords = ["computer vision", "model deployment"]
+dependencies = [
+    "aenum",
+    "grpcio",
+    "matplotlib",
+    "multiprocess",
+    "numpy>2",
+    "onnx>=1.13.0",
+    "onnxscript",
+    "prettytable",
+    "protobuf",
+    "six",
+    "terminaltables",
+]
+
+[project.optional-dependencies]
+backends = ["onnxruntime==1.21.0", "openvino>=2024.2.0"]
+optional = ["h5py", "tqdm"]
+
+[project.urls]
+Repository = "https://github.com/sv-vibe/cy-mmdet"
+Issues = "https://github.com/sv-vibe/cy-mmdet/issues"
+Upstream = "https://github.com/VBTI-development/onedl-mmdeploy"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["mmdeploy", "mmdeploy.*"]
+namespaces = false
