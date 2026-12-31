@@ -90,6 +90,9 @@ def main(source: Path) -> None:
     for name in ("pyproject.toml", "README.md"):
         shutil.copy(here / name, source / name)
     (source / "LICENSES.md").unlink()  # Lists only the removed operators.
+    # Metadata of the sdist, which names onedl-mmcv.
+    (source / "PKG-INFO").unlink()
+    shutil.rmtree(source / "onedl_mmcv.egg-info")
     shutil.rmtree(package / "ops" / "csrc")
 
 

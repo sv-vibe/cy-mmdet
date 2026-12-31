@@ -12,10 +12,10 @@ Build and run TensorRT engines from `cy-mmdet` exports. The package does not nee
 
 ```bash
 uv venv --python 3.12 trt-env
-VIRTUAL_ENV=trt-env uv pip install --torch-backend cu118 cy-mmdet-trt
+VIRTUAL_ENV=trt-env uv pip install --torch-backend cu118 dist/cy_mmdet_trt-*.whl
 ```
 
-`--torch-backend cu118` is required. PyPI serves torch 2.7.1 for CUDA 12, which needs a newer driver. TensorRT downloads about 2 GB from `pypi.nvidia.com`.
+The wheel comes from the Docker build in the [repository README](https://github.com/sv-vibe/cy-mmdet#install). `--torch-backend cu118` is required. PyPI serves torch 2.7.1 for CUDA 12, which needs a newer driver. TensorRT downloads about 2 GB from `pypi.nvidia.com`.
 
 ## Use
 
@@ -44,6 +44,15 @@ Four models were trained on synthetic images, exported from torch 2.16 and compa
 | Faster R-CNN R50 | 8 of 8 | 8 of 8 |
 | DINO R50 | 8 of 8 | 8 of 8 |
 | RTMDet tiny | 29 of 32 | 29 of 32 |
+
+The `cu118` extra of `cy-mmdet` was tested in the same way with a CUDA 12.8 build of torch 2.7.1. Prediction, export and engines ran in one environment. The counts include detections with a confidence of 0.3 or higher:
+
+| Model | FP32 | FP16 |
+| --- | --- | --- |
+| RetinaNet R50 | 8 of 8 | 8 of 8 |
+| Faster R-CNN R50 | 8 of 8 | 7 of 8 |
+| DINO R50 | 8 of 8 | 8 of 8 |
+| RTMDet tiny | 11 of 11 | 11 of 11 |
 
 RTMDet engines remove overlapping boxes before clipping them to the image, so detections at the image border can differ from the checkpoint.
 

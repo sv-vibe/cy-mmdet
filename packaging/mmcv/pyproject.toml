@@ -15,8 +15,8 @@ authors = [{ name = "OpenMMLab" }, { name = "OneDL MMCV Contributors" }]
 maintainers = [{ name = "sv-vibe" }]
 keywords = ["computer vision"]
 dependencies = [
-    "torch>=2.13",
-    "torchvision>=0.28",
+    "torch>=2.7",
+    "torchvision>=0.22",
     "addict",
     "onedl-mmengine>=0.10.8rc1",
     "opencv-python",

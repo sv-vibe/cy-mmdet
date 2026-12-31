@@ -1,4 +1,4 @@
-.venv/
+.venv*/
 __pycache__/
 dist/
 *.egg-info/
@@ -6,3 +6,4 @@ dist/
 work_dirs/
 *.so
 build/
+packaging/sources/

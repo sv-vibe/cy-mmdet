@@ -1,12 +1,8 @@
 # cy-mmdet
 
-Train MMDetection box detectors on [CY](https://github.com/sv-vibe/clearml-yolo) datasets with current PyTorch. The package installs into the environment of `cy-training-pipelines` without changing its versions.
+Train MMDetection box detectors on [CY](https://github.com/sv-vibe/clearml-yolo) datasets with current PyTorch. See the [repository README](https://github.com/sv-vibe/cy-mmdet#install) for the installation and the `latest` and `cu118` extras.
 
 **Unofficial package, not affiliated with OpenMMLab, OneDL or NVIDIA.**
-
-```bash
-uv pip install cy-mmdet
-```
 
 ## Use
 

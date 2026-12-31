@@ -12,9 +12,8 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "sv-vibe" }]
 dependencies = [
-    # The same floors as cy-training-pipelines, so both install into one environment.
-    "torch>=2.13",
-    "torchvision>=0.28",
+    "torch>=2.7",
+    "torchvision>=0.22",
     "cy-mmcv==2.3.6",
     "cy-mmdeploy==1.5.1",
     "onedl-mmengine==0.10.12",
@@ -27,6 +26,17 @@ dependencies = [
     "onnx>=1.16",
 ]
 
+# Select one. They need different torch builds.
+[project.optional-dependencies]
+# The floors of cy-training-pipelines, so both install into one environment.
+latest = ["torch>=2.13", "torchvision>=0.28"]
+# Conversion and TensorRT for drivers that support only CUDA 11, such as 515.
+cu118 = [
+    "torch==2.7.1 ; python_version < '3.13'",
+    "torchvision==0.22.1 ; python_version < '3.13'",
+    "cy-mmdet-trt ; python_version < '3.13' and sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
 [project.scripts]
 cy-mmdet = "cy_mmdet.cli:main"
 
@@ -35,6 +45,23 @@ Repository = "https://github.com/sv-vibe/cy-mmdet"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.17"]
+
+[tool.uv]
+conflicts = [[{ extra = "latest" }, { extra = "cu118" }]]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+# packaging/build.sh creates these two directories.
+cy-mmcv = { path = "../packaging/sources/cy-mmcv" }
+cy-mmdeploy = { path = "../packaging/sources/cy-mmdeploy" }
+cy-mmdet-trt = { path = "../inference", editable = true }
+torch = { index = "pytorch-cu118", extra = "cu118" }
+torchvision = { index = "pytorch-cu118", extra = "cu118" }
+
+[[tool.uv.index]]
+name = "pytorch-cu118"
+url = "https://download.pytorch.org/whl/cu118"
+explicit = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/cy_mmdet"]
