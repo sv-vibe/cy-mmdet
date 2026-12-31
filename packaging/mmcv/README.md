@@ -1,6 +1,6 @@
 # cy-mmcv
 
-MMCV 2.3.6 without compiled operators, so one wheel works with every torch release from 2.13. It is a dependency of [`cy-mmdet`](https://github.com/sv-vibe/cy-mmdet).
+MMCV 2.3.6 without compiled operators, so one wheel works with every torch release from 2.7. It is a dependency of [`cy-mmdet`](https://github.com/sv-vibe/cy-mmdet).
 
 **Unofficial build. Not affiliated with OpenMMLab, OneDL or NVIDIA.** Report problems to [cy-mmdet](https://github.com/sv-vibe/cy-mmdet/issues), not to those projects.
 

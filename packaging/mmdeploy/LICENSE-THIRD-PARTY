@@ -1,7 +1,8 @@
 cy-mmdeploy uses the Apache 2.0 license, see LICENSE. These files derive from another project.
 
 ================================================================================
-PyTorch: mmdeploy/pytorch/symbolics/{hardsigmoid,instance_norm,lstm}.py
+PyTorch: mmdeploy/pytorch/functions/pad.py and
+mmdeploy/pytorch/symbolics/{hardsigmoid,instance_norm,layer_norm,linear,lstm,roll}.py
 ================================================================================
 
 From PyTorch:

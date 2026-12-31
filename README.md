@@ -13,7 +13,7 @@ MMDetection box detectors for [CY](https://github.com/sv-vibe/clearml-yolo) data
 
 ## Install
 
-The packages are not on PyPI. Install them from a checkout with uv. `packaging/build.sh` first downloads and prepares `cy-mmcv` and `cy-mmdeploy`.
+The packages are not on PyPI. Install them from a checkout with uv. This also needs Git and curl. `packaging/build.sh` first downloads and prepares `cy-mmcv` and `cy-mmdeploy`.
 
 `cy-mmdet` has two extras that need different torch builds, so one environment can hold only one of them:
 
@@ -22,7 +22,7 @@ The packages are not on PyPI. Install them from a checkout with uv. `packaging/b
 | `latest` | torch 2.13 or later, 2.16.0 in the lock | Training |
 | `cu118` | torch 2.7.1, CUDA 11.8 and TensorRT 10.13.0, Python 3.12 | Conversion and tests of converted models on drivers from 450, such as 515.34 |
 
-CUDA 11.8 is the last CUDA 11 release. torch 2.7.1 and TensorRT 10.13.0 are the last releases with builds for it.
+CUDA 11.8 is the last CUDA 11 release. torch 2.7.1 and TensorRT 10.13.0 are the last releases with builds for it. **The CUDA 11.8 build has not been tested on a GPU yet**, see [Verification](inference/README.md#verification).
 
 ```bash
 ./packaging/build.sh

@@ -14,4 +14,4 @@ The sources come from commit `02fe698` of [`onedl-mmdeploy`](https://github.com/
 - The wheel contains the MMDetection deploy configs in `mmdeploy/configs`.
 - Every changed file has a notice at the top.
 
-The license is Apache 2.0. Three files derive from PyTorch, whose license is in `LICENSE-THIRD-PARTY`.
+The license is Apache 2.0. Seven files derive from PyTorch, whose license is in `LICENSE-THIRD-PARTY`.

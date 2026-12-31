@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prepare the sources of cy-mmcv and cy-mmdeploy in packaging/sources, where uv.lock expects them.
-# With a directory as argument, also build their wheels into it. Needs uv.
+# With a directory as argument, also build their wheels into it. Needs curl, Git and uv.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 output=${1:+$(mkdir -p "$1" && cd "$1" && pwd)}
@@ -10,7 +10,7 @@ MMCV_URL=https://files.pythonhosted.org/packages/f3/75/c41230c08781de8bc3206e244
 curl -fsSL --retry 4 -o mmcv.tar.gz "$MMCV_URL"
 echo "8704978a3d492b15cc058742ac3165bd1bcc2dd20678da9ed39e0da3048e3045  mmcv.tar.gz" | sha256sum -c
 tar xf mmcv.tar.gz
-python3 "$here/mmcv/repackage.py" onedl_mmcv-2.3.6
+uv run --no-project --python 3.12 "$here/mmcv/repackage.py" onedl_mmcv-2.3.6
 
 git init -q mmdeploy; cd mmdeploy
 git fetch -q --depth 1 https://github.com/VBTI-development/onedl-mmdeploy 02fe69824b33b1321d8abe07a0ce854fd84fbdbd

@@ -3,7 +3,7 @@ LICENSE-APACHE. Parts of it derive from Detectron2 and the open source TensorRT 
 the same license, and from the projects below.
 
 ================================================================================
-PyTorch: grid_sampler
+PyTorch: bicubic_interpolate, grid_sampler
 ================================================================================
 
 From PyTorch:
